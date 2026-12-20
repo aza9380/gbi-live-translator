@@ -23,6 +23,13 @@
   // ---------- Anmeldung ----------
   $('loginBtn').onclick = () => login($('pin').value.trim());
   $('pin').onkeydown = (e) => e.key === 'Enter' && login($('pin').value.trim());
+  $('pinToggle').onclick = () => {
+    const show = $('pin').type === 'password';
+    $('pin').type = show ? 'text' : 'password';
+    $('pinToggle').textContent = show ? 'Verbergen' : 'Anzeigen';
+    $('pinToggle').setAttribute('aria-pressed', String(show));
+    $('pin').focus();
+  };
   if (pin) login(pin);
 
   async function login(p) {
@@ -30,7 +37,8 @@
     const r = await fetch('/api/presenter/token', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }),
     });
-    if (r.status === 401) { $('loginMsg').textContent = 'PIN falsch.'; sessionStorage.removeItem('gbi-pin'); return; }
+    if (r.status === 503) { $('loginMsg').textContent = 'Auf dem Server ist noch keine PIN hinterlegt (Umgebungsvariable PRESENTER_PIN in Azure setzen und speichern).'; return; }
+    if (r.status === 401) { $('loginMsg').textContent = 'PIN falsch. Tipp: mit „Anzeigen“ prüfen, was eingegeben wurde.'; sessionStorage.removeItem('gbi-pin'); $('pin').select(); return; }
     if (!r.ok) { $('loginMsg').textContent = 'Azure Speech nicht erreichbar – Einstellungen prüfen.'; return; }
     sessionStorage.setItem('gbi-pin', pin);
     config = await (await fetch('/api/config')).json();

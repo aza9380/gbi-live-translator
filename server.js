@@ -16,7 +16,7 @@ const cfg = {
   aoaiKey: process.env.AOAI_KEY || '',
   aoaiDeployment: process.env.AOAI_DEPLOYMENT || '',
   aoaiApiVersion: process.env.AOAI_API_VERSION || '2024-10-21',
-  presenterPin: process.env.PRESENTER_PIN || '',
+  presenterPin: (process.env.PRESENTER_PIN || '').trim(),
   talkTitle: process.env.TALK_TITLE || 'KI im Ingenieurwesen',
 };
 
@@ -55,7 +55,7 @@ app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] })
 
 function pinOk(pin) {
   if (!cfg.presenterPin) return false;
-  const a = Buffer.from(String(pin || ''));
+  const a = Buffer.from(String(pin || '').trim());
   const b = Buffer.from(cfg.presenterPin);
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
@@ -98,6 +98,7 @@ async function issueSpeechToken() {
 
 // Token für die Referentenansicht (PIN nötig)
 app.post('/api/presenter/token', async (req, res) => {
+  if (!cfg.presenterPin) return res.status(503).json({ error: 'nopin' });
   if (!pinOk(req.body && req.body.pin)) return res.status(401).json({ error: 'PIN falsch' });
   try {
     res.json({ token: await issueSpeechToken(), region: cfg.speechRegion });

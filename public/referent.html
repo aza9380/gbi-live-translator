@@ -18,7 +18,10 @@
     <div class="eyebrow">GBI Live-Übersetzer</div>
     <h1>Referentenansicht</h1>
     <label for="pin" class="muted">PIN</label>
-    <input id="pin" type="password" autocomplete="current-password" inputmode="numeric">
+    <div class="pinrow">
+      <input id="pin" type="password" autocomplete="current-password" inputmode="numeric">
+      <button type="button" id="pinToggle" aria-label="PIN anzeigen" aria-pressed="false">Anzeigen</button>
+    </div>
     <button class="primary" id="loginBtn" style="width:100%">Anmelden</button>
     <p class="muted small" id="loginMsg"></p>
   </div>
