@@ -44,6 +44,8 @@
     if (!r.ok) { $('loginMsg').textContent = 'Azure Speech nicht erreichbar – Einstellungen prüfen.'; return; }
     sessionStorage.setItem('gbi-pin', pin);
     config = await (await fetch('/api/config')).json();
+    window.GBI_PIN = pin;
+    $('settingsBtn').classList.remove('hidden');
     $('login').classList.add('hidden');
     $('app').classList.remove('hidden');
     $('talkTitle').textContent = config.title;

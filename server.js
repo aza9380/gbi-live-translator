@@ -5,6 +5,7 @@
 const express = require('express');
 const http = require('http');
 const path = require('path');
+const fs = require('fs');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 
@@ -48,6 +49,33 @@ const state = {
 };
 const MAX_SEGMENTS = 400;
 const ttsCache = new Map(); // `${segId}|${lang}` -> Promise<Buffer|null>
+
+// ---------- Verbrauchszähler für die Kostenübersicht ----------
+// Wird je Monat gezählt und auf App Service dauerhaft unter /home/data gespeichert.
+const USAGE_DIR = process.env.USAGE_DIR || (fs.existsSync('/home/site') ? '/home/data' : path.join(__dirname, 'data'));
+const USAGE_FILE = path.join(USAGE_DIR, 'usage.json');
+const EMPTY = () => ({ speechSeconds: 0, dictationSeconds: 0, ttsChars: 0, extraTranslationChars: 0, aoaiIn: 0, aoaiOut: 0, questions: 0, clusterRuns: 0 });
+let usage = { since: new Date().toISOString(), months: {} };
+try { usage = JSON.parse(fs.readFileSync(USAGE_FILE, 'utf8')); } catch {}
+let usageDirty = false;
+function monthKey() { return new Date().toISOString().slice(0, 7); }
+function addUsage(field, amount) {
+  if (!amount) return;
+  const k = monthKey();
+  usage.months[k] = usage.months[k] || EMPTY();
+  usage.months[k][field] = (usage.months[k][field] || 0) + amount;
+  usageDirty = true;
+}
+setInterval(() => {
+  if (!usageDirty) return;
+  usageDirty = false;
+  fs.mkdir(USAGE_DIR, { recursive: true }, () => fs.writeFile(USAGE_FILE, JSON.stringify(usage), () => {}));
+}, 20000);
+let liveSince = null; // Mikrofon des Referenten aktiv seit
+function flushLive() {
+  if (liveSince) { addUsage('speechSeconds', (Date.now() - liveSince) / 1000); liveSince = Date.now(); }
+}
+setInterval(flushLive, 60000);
 
 const app = express();
 app.use(express.json({ limit: '50kb' }));
@@ -143,6 +171,7 @@ function synthesize(segId, lang) {
   })
     .then(async (r) => {
       if (!r.ok) throw new Error(`TTS HTTP ${r.status}`);
+      addUsage('ttsChars', text.length);
       return Buffer.from(await r.arrayBuffer());
     })
     .catch((e) => {
@@ -173,6 +202,18 @@ app.post('/api/presenter/export', (req, res) => {
   });
 });
 
+// Verbrauch für die Kostenübersicht (PIN nötig)
+app.post('/api/presenter/usage', (req, res) => {
+  if (!pinOk(req.body && req.body.pin)) return res.status(401).json({ error: 'PIN falsch' });
+  flushLive();
+  if (req.body.reset === true) { usage = { since: new Date().toISOString(), months: {} }; usageDirty = true; }
+  res.json({ ...usage, current: monthKey(), live: Boolean(liveSince), resources: {
+    webApp: 'gbi-live (App Service B1, Linux, Sweden Central)',
+    speech: `gbi-live-speech (S0, ${cfg.speechRegion})`,
+    openai: `gbi-live-openai, Modell ${cfg.aoaiDeployment || '–'} (Data Zone EU)`,
+  } });
+});
+
 // ---------- Azure OpenAI ----------
 async function chat(messages, { json = false, maxTokens = 1500 } = {}) {
   if (!cfg.aoaiEndpoint || !cfg.aoaiKey || !cfg.aoaiDeployment) throw new Error('Azure OpenAI nicht konfiguriert');
@@ -187,6 +228,10 @@ async function chat(messages, { json = false, maxTokens = 1500 } = {}) {
   });
   if (!r.ok) throw new Error(`Azure OpenAI HTTP ${r.status}: ${(await r.text()).slice(0, 300)}`);
   const data = await r.json();
+  if (data.usage) {
+    addUsage('aoaiIn', data.usage.prompt_tokens || 0);
+    addUsage('aoaiOut', data.usage.completion_tokens || 0);
+  }
   return data.choices[0].message.content;
 }
 
@@ -313,12 +358,15 @@ wss.on('connection', (ws, req) => {
         ws.lang = m.lang;
         send(ws, listenerState(ws.lang));
         pushStats();
+      } else if (m.t === 'dictation') {
+        addUsage('dictationSeconds', Math.min(180, Math.max(0, Number(m.seconds) || 0)));
       } else if (m.t === 'question') {
         const text = String(m.text || '').trim().slice(0, 600);
         if (!text) return;
         if (rateLimited('q:' + ws.cid, 3, 60 * 1000)) return send(ws, { t: 'qerror', reason: 'rate' });
         const q = { id: ++qSeq, lang: ws.lang, text, de: null, ts: Date.now(), answered: false, owner: ws.cid };
         state.questions.push(q);
+        addUsage('questions', 1);
         send(ws, { t: 'qack', id: q.id, myQuestions: myQuestions(ws) });
         pushQuestions();
         try {
@@ -336,6 +384,8 @@ wss.on('connection', (ws, req) => {
     if (ws.role !== 'presenter') return;
     if (m.t === 'live') {
       state.live = Boolean(m.live);
+      if (state.live && !liveSince) liveSince = Date.now();
+      if (!state.live && liveSince) { flushLive(); liveSince = null; }
       if (!state.live) state.partial = null;
       listeners().forEach((l) => send(l, { t: 'live', live: state.live }));
       pushStats();
@@ -345,6 +395,8 @@ wss.on('connection', (ws, req) => {
     } else if (m.t === 'final') {
       const seg = { id: Number(m.id), de: String(m.de || ''), tr: m.tr || {}, ts: Date.now() };
       if (!seg.de.trim()) return;
+      const langsOut = Object.keys(seg.tr).length;
+      if (langsOut > 2) addUsage('extraTranslationChars', seg.de.length * (langsOut - 2));
       state.segments.push(seg);
       if (state.segments.length > MAX_SEGMENTS) state.segments.shift();
       state.partial = null;
@@ -356,6 +408,7 @@ wss.on('connection', (ws, req) => {
       if (state.clustering) return;
       state.clustering = true;
       pushQuestions();
+      addUsage('clusterRuns', 1);
       try {
         state.clusters = await clusterQuestions();
       } catch (e) {
