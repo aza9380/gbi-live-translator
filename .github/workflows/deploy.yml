@@ -1,0 +1,31 @@
+name: Veröffentlichen in Azure
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --omit=dev
+      - name: Paket packen
+        run: zip -qr app.zip . -x '.git/*' '.github/*'
+      - uses: azure/login@v2
+        with:
+          client-id: 2fc22ef4-25bb-470f-a563-f74d2a689d30
+          tenant-id: 076bbd5b-ccfd-40e1-8fb9-8d21035351e8
+          subscription-id: 78e62b68-3b57-4bf3-852e-0d5ab17d1cd6
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: gbi-live
+          package: app.zip
