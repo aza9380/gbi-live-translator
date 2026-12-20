@@ -143,3 +143,23 @@ button.toggle[aria-pressed="true"] { background: var(--gbi-red); border-color: v
 .qr-fullscreen .url { font-size: 28px; font-weight: 700; }
 .qr-fullscreen img { height: 60px; }
 @media (max-width: 900px) { .presenter main { grid-template-columns: 1fr; } }
+
+/* ---------- Einstellungen & Kosten ---------- */
+.topright { display: flex; align-items: center; gap: 12px; }
+.topright button { min-height: 34px; padding: 4px 10px; font-size: 13px; }
+.sheet.center { align-items: center; justify-content: center; }
+.sheet .panel.wide { max-width: 760px; border-top-width: 3px; }
+.controls .spacer { flex: 1; }
+.controls a { color: var(--ink); }
+table.costs { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.costs th { background: var(--ink); color: #fff; text-align: left; font-weight: 700; padding: 6px 8px; }
+table.costs td { border-bottom: 1px solid var(--hairline); padding: 6px 8px; vertical-align: middle; }
+table.costs .num { text-align: right; white-space: nowrap; }
+table.costs td .unit { color: var(--muted); font-size: 12px; }
+table.costs input { width: 80px; text-align: right; border: 1px solid var(--hairline); padding: 4px 6px; border-radius: 2px; }
+table.costs tfoot td { font-weight: 700; background: var(--surface-alt); }
+.calc { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.calc label { display: flex; flex-direction: column; font-size: 12px; color: var(--muted); }
+.calc input { width: 90px; border: 1px solid var(--hairline); padding: 8px; border-radius: 2px; font-size: 15px; color: var(--ink); }
+.calcres { display: flex; flex-direction: column; margin-left: auto; text-align: right; }
+.calcres strong { font-size: 24px; color: var(--ink); border-bottom: 3px solid var(--gbi-red); }

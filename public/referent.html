@@ -10,7 +10,10 @@
 <body class="presenter">
   <header class="topbar">
     <span class="doc">Live-Übersetzer · Referentenansicht</span>
-    <img src="gbi-logo.png" alt="GBI">
+    <span class="topright">
+      <button id="settingsBtn" class="hidden">⚙ Einstellungen &amp; Kosten</button>
+      <img src="gbi-logo.png" alt="GBI">
+    </span>
   </header>
 
   <!-- Anmeldung -->
@@ -70,6 +73,48 @@
     </section>
   </main>
 
+  <!-- Einstellungen & Kosten -->
+  <div class="sheet center hidden" id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="panel wide">
+      <div class="eyebrow">Einstellungen</div>
+      <h1 id="setTitle">Azure-Kosten</h1>
+      <p class="muted small">Geschätzt aus dem gemessenen Verbrauch dieser App und den Listenpreisen unten. Die verbindlichen Beträge stehen in der Azure-Rechnung.</p>
+
+      <div class="controls">
+        <label class="muted small" for="monthSel">Monat</label>
+        <select id="monthSel"></select>
+        <span class="spacer"></span>
+        <a class="small" href="https://portal.azure.com/#view/Microsoft_CostManagement/Menu/~/costanalysis" target="_blank" rel="noopener">Tatsächliche Kosten im Azure-Portal ↗</a>
+      </div>
+
+      <table class="costs">
+        <thead><tr><th>Posten</th><th>Verbrauch</th><th class="num">Preis (€)</th><th class="num">Kosten</th></tr></thead>
+        <tbody id="costRows"></tbody>
+        <tfoot><tr><td colspan="3">Summe geschätzt</td><td class="num" id="costSum"></td></tr></tfoot>
+      </table>
+
+      <h2 style="margin-top:22px">Hochrechnung für einen Vortrag</h2>
+      <div class="calc">
+        <label>Dauer (Min.) <input type="number" id="cMin" value="60" min="0"></label>
+        <label>Sprachen <input type="number" id="cLang" value="3" min="1"></label>
+        <label>Fragen <input type="number" id="cQ" value="30" min="0"></label>
+        <div class="calcres"><span class="muted small">geschätzt</span><strong id="cRes"></strong></div>
+      </div>
+      <p class="muted small" id="cNote"></p>
+
+      <h2 style="margin-top:22px">Ressourcen</h2>
+      <ul class="small" id="resList"></ul>
+
+      <div class="controls" style="margin-top:16px">
+        <button id="pricesReset">Preise auf Standard</button>
+        <button id="usageReset">Zähler zurücksetzen</button>
+        <span class="spacer"></span>
+        <button class="primary" id="settingsClose">Schließen</button>
+      </div>
+      <p class="muted small">Standardpreise: Listenpreise Dezember 2026, umgerechnet in € (ohne MwSt.). Eigene Preise werden auf diesem Gerät gespeichert.</p>
+    </div>
+  </div>
+
   <div class="qr-fullscreen hidden" id="qrFull" title="Klicken zum Schließen">
     <img src="gbi-logo.png" alt="GBI">
     <div id="qrFullCode"></div>
@@ -80,5 +125,6 @@
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.41.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js" defer></script>
   <script src="referent.js" defer></script>
+  <script src="kosten.js" defer></script>
 </body>
 </html>

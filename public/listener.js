@@ -303,6 +303,7 @@
   }
 
   let recognizer = null;
+  let dictStart = 0;
   $('dictateBtn').onclick = () => (recognizer ? stopDictation() : startDictation());
   async function startDictation() {
     if (!window.SpeechSDK) return toast(t.micError);
@@ -324,6 +325,7 @@
         }
       };
       recognizer.canceled = () => stopDictation();
+      dictStart = Date.now();
       recognizer.startContinuousRecognitionAsync(
         () => { $('dictateBtn').textContent = t.stop; },
         () => { toast(t.micError); stopDictation(); }
@@ -337,6 +339,8 @@
     if (recognizer) {
       const r = recognizer;
       recognizer = null;
+      if (dictStart) send({ t: 'dictation', seconds: (Date.now() - dictStart) / 1000 });
+      dictStart = 0;
       r.stopContinuousRecognitionAsync(() => r.close(), () => r.close());
     }
     $('dictateBtn').textContent = t.dictate;

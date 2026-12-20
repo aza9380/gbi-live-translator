@@ -70,3 +70,10 @@ Dann `http://localhost:8080` (Zuhörer) und `http://localhost:8080/referent` öf
 - `public/index.html`, `public/listener.js`: Zuhöreransicht
 - `public/referent.html`, `public/referent.js`: Referentenansicht mit QR-Code, Mitschrift und Fragenwand
 - `public/style.css`: GBI-CI (Anthrazit/Weiß, Rot #CD0E2E als Akzent, eckig)
+
+## Einstellungen & Kosten
+In der Referentenansicht oben rechts „⚙ Einstellungen & Kosten“:
+- Verbrauch je Monat (Mikrofonzeit, vorgelesene Zeichen, Diktat, KI-Token), gemessen von der App selbst und dauerhaft unter `/home/data/usage.json` auf dem App Service gespeichert
+- geschätzte Kosten mit anpassbaren Listenpreisen in € (werden im Browser gespeichert)
+- Hochrechnung für einen Vortrag (Dauer, Sprachen, Fragen)
+- Link zur Kostenanalyse im Azure-Portal mit den tatsächlichen Beträgen
