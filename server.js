@@ -11,7 +11,7 @@ const { WebSocketServer } = require('ws');
 const cfg = {
   port: process.env.PORT || 8080,
   speechKey: process.env.SPEECH_KEY || '',
-  speechRegion: process.env.SPEECH_REGION || 'westeurope',
+  speechRegion: process.env.SPEECH_REGION || 'germanywestcentral',
   aoaiEndpoint: (process.env.AOAI_ENDPOINT || '').replace(/\/+$/, ''),
   aoaiKey: process.env.AOAI_KEY || '',
   aoaiDeployment: process.env.AOAI_DEPLOYMENT || '',
@@ -176,7 +176,8 @@ app.post('/api/presenter/export', (req, res) => {
 async function chat(messages, { json = false, maxTokens = 1500 } = {}) {
   if (!cfg.aoaiEndpoint || !cfg.aoaiKey || !cfg.aoaiDeployment) throw new Error('Azure OpenAI nicht konfiguriert');
   const url = `${cfg.aoaiEndpoint}/openai/deployments/${encodeURIComponent(cfg.aoaiDeployment)}/chat/completions?api-version=${cfg.aoaiApiVersion}`;
-  const body = { messages, temperature: 0.2, max_tokens: maxTokens };
+  // GPT-5-Modelle: max_completion_tokens statt max_tokens, keine eigene temperature
+  const body = { messages, max_completion_tokens: maxTokens + 2000, reasoning_effort: 'low' };
   if (json) body.response_format = { type: 'json_object' };
   const r = await fetch(url, {
     method: 'POST',

@@ -19,7 +19,7 @@ Erster Einsatz: KI-Vortrag am 27.01.2027, Prototyp-Test am 14.12.2026.
 ## Einrichtung in Azure (einmalig)
 
 ### 1. Speech-Ressource
-Die vorhandene Speech-Ressource öffnen, unter **Schlüssel und Endpunkt** „Schlüssel 1“ und die Region (z. B. `westeurope`) notieren.
+Die vorhandene Speech-Ressource öffnen, unter **Schlüssel und Endpunkt** „Schlüssel 1“ und die Region (`germanywestcentral`) notieren.
 
 ### 2. Azure OpenAI
 1. Im Azure-Portal eine Ressource **Azure OpenAI** anlegen. Region in der EU, z. B. Sweden Central oder West Europe.
@@ -27,14 +27,14 @@ Die vorhandene Speech-Ressource öffnen, unter **Schlüssel und Endpunkt** „Sc
 3. Den Endpunkt (`https://<name>.openai.azure.com`) und den Schlüssel notieren.
 
 ### 3. Web-App (App Service)
-1. **App Service → Erstellen → Web-App**: Veröffentlichen „Code“, Runtime **Node 22 LTS**, Betriebssystem **Linux**, Region **West Europe**, Tarif **B1** (reicht für 30 bis 100 Zuhörer; nach dem Vortrag kann die App gestoppt oder gelöscht werden).
+1. **App Service → Erstellen → Web-App**: Veröffentlichen „Code“, Runtime **Node 22 LTS**, Betriebssystem **Linux**, Region **Germany West Central**, Tarif **B1** (reicht für 30 bis 100 Zuhörer; nach dem Vortrag kann die App gestoppt oder gelöscht werden).
 2. **Einstellungen → Konfiguration → Allgemeine Einstellungen:** **WebSockets: Ein**, **Always On: Ein**, Startbefehl `npm start`.
 3. **Einstellungen → Umgebungsvariablen** (App-Einstellungen):
 
 | Name | Wert |
 | --- | --- |
 | `SPEECH_KEY` | Schlüssel der Speech-Ressource |
-| `SPEECH_REGION` | z. B. `westeurope` |
+| `SPEECH_REGION` | `germanywestcentral` |
 | `AOAI_ENDPOINT` | z. B. `https://gbi-openai.openai.azure.com` |
 | `AOAI_KEY` | Schlüssel von Azure OpenAI |
 | `AOAI_DEPLOYMENT` | Name der Modell-Bereitstellung |
