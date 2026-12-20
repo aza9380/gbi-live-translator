@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GBI Live · Referent</title>
+  <link rel="icon" href="gbi-logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="presenter">
+  <header class="topbar">
+    <span class="doc">Live-Übersetzer · Referentenansicht</span>
+    <img src="gbi-logo.png" alt="GBI">
+  </header>
+
+  <!-- Anmeldung -->
+  <div class="login" id="login">
+    <div class="eyebrow">GBI Live-Übersetzer</div>
+    <h1>Referentenansicht</h1>
+    <label for="pin" class="muted">PIN</label>
+    <input id="pin" type="password" autocomplete="current-password" inputmode="numeric">
+    <button class="primary" id="loginBtn" style="width:100%">Anmelden</button>
+    <p class="muted small" id="loginMsg"></p>
+  </div>
+
+  <main id="app" class="hidden">
+    <!-- Links: Vortrag -->
+    <section>
+      <div class="eyebrow" id="talkTitle"></div>
+      <h1>Vortrag</h1>
+      <div class="controls">
+        <button class="accent" id="micBtn">● Übersetzung starten</button>
+        <span class="badge" id="liveBadge">Pause</span>
+        <select id="previewLang" aria-label="Vorschau-Sprache"></select>
+        <span class="muted small" id="micStatus"></span>
+      </div>
+
+      <div class="qrbox">
+        <div class="qr" id="qr"></div>
+        <div>
+          <div class="eyebrow">Zum Mitlesen</div>
+          <div class="url" id="joinUrl"></div>
+          <p class="muted small">QR-Code in die Präsentation übernehmen oder hier groß anzeigen.</p>
+          <button id="qrBigBtn">QR groß anzeigen</button>
+        </div>
+      </div>
+
+      <div class="muted small">Zuhörer je Sprache</div>
+      <div class="stats" id="stats"><span>noch niemand verbunden</span></div>
+
+      <div class="transcript" id="transcript"></div>
+    </section>
+
+    <!-- Rechts: Fragen -->
+    <section class="questions">
+      <h2>Fragen aus dem Publikum <span class="muted small" id="qCount"></span></h2>
+      <div class="controls">
+        <button class="primary" id="clusterBtn">KI: Fragen bündeln &amp; Antworten vorbereiten</button>
+      </div>
+      <div id="clusters"></div>
+      <h2 style="margin-top:18px">Alle Fragen</h2>
+      <div id="qList"><p class="muted">Noch keine Fragen.</p></div>
+      <div class="controls" style="margin-top:20px">
+        <button id="exportBtn">Export (JSON)</button>
+        <button id="resetBtn">Alles zurücksetzen</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="qr-fullscreen hidden" id="qrFull" title="Klicken zum Schließen">
+    <img src="gbi-logo.png" alt="GBI">
+    <div id="qrFullCode"></div>
+    <div class="url" id="qrFullUrl"></div>
+    <div class="muted">Live translation · Traduction en direct · Traducción en directo</div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.41.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js" defer></script>
+  <script src="referent.js" defer></script>
+</body>
+</html>
