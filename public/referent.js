@@ -22,7 +22,9 @@
 
   // ---------- Anmeldung ----------
   $('loginBtn').onclick = () => login($('pin').value.trim());
-  $('pin').onkeydown = (e) => e.key === 'Enter' && login($('pin').value.trim());
+  $('pin').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') login($('pin').value.trim());
+  });
   $('pinToggle').onclick = () => {
     const show = $('pin').type === 'password';
     $('pin').type = show ? 'text' : 'password';
