@@ -73,11 +73,11 @@
   function buildPicker() {
     const grid = $('langGrid');
     const rec = browserLang();
-    const order = ['en', 'fr', 'es', 'de', ...Object.keys(config.languages).filter((k) => !['en', 'fr', 'es', 'de'].includes(k))];
+    const order = ['en', 'fr', 'es', 'de'].filter((k) => config.languages[k]);
     for (const code of order) {
       const b = document.createElement('button');
       b.textContent = config.languages[code].name;
-      if (code === rec) b.classList.add('recommended');
+      if (code === rec || (!config.languages[rec] && code === 'en')) b.classList.add('recommended');
       b.onclick = () => choose(code);
       grid.appendChild(b);
       const o = document.createElement('option');

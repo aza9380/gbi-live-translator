@@ -22,19 +22,12 @@ const cfg = {
 };
 
 // Sprachen: Code für die Übersetzung, Locale für Diktat, Stimme für die Sprachausgabe
+// Nur Sprachen mit vollständig übersetzter Oberfläche; alle anderen nutzen Englisch.
 const LANGUAGES = {
   de: { name: 'Deutsch', locale: 'de-DE', voice: 'de-DE-ConradNeural' },
   en: { name: 'English', locale: 'en-US', voice: 'en-GB-RyanNeural' },
   fr: { name: 'Français', locale: 'fr-FR', voice: 'fr-FR-HenriNeural' },
   es: { name: 'Español', locale: 'es-ES', voice: 'es-ES-AlvaroNeural' },
-  it: { name: 'Italiano', locale: 'it-IT', voice: 'it-IT-DiegoNeural' },
-  pt: { name: 'Português', locale: 'pt-PT', voice: 'pt-PT-DuarteNeural' },
-  pl: { name: 'Polski', locale: 'pl-PL', voice: 'pl-PL-MarekNeural' },
-  tr: { name: 'Türkçe', locale: 'tr-TR', voice: 'tr-TR-AhmetNeural' },
-  uk: { name: 'Українська', locale: 'uk-UA', voice: 'uk-UA-OstapNeural' },
-  ru: { name: 'Русский', locale: 'ru-RU', voice: 'ru-RU-DmitryNeural' },
-  ar: { name: 'العربية', locale: 'ar-SA', voice: 'ar-SA-HamedNeural', rtl: true },
-  'zh-Hans': { name: '中文', locale: 'zh-CN', voice: 'zh-CN-YunxiNeural' },
 };
 const BASE_TARGETS = ['en', 'fr', 'es'];
 
